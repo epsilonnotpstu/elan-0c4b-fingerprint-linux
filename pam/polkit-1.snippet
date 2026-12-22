@@ -1,0 +1,6 @@
+# fingerprint-setup begin
+# Finger first. After 2 misses or 10 seconds the dialog asks for the password.
+# An account locked by wrong passwords stays locked for the finger too.
+auth		requisite	pam_faillock.so preauth
+auth		sufficient	pam_fprintd.so max-tries=2 timeout=10
+# fingerprint-setup end

@@ -1,0 +1,5 @@
+// Adding a fingerprint needs an administrator, every time.
+polkit.addRule(function (action, subject) {
+  if (action.id == "net.reactivated.fprint.device.enroll")
+    return polkit.Result.AUTH_ADMIN;
+});

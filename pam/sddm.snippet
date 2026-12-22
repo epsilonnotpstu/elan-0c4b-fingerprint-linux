@@ -1,0 +1,9 @@
+# fingerprint-setup begin
+# A correct password skips the finger and logs in as before (KWallet opens).
+# Empty password + Enter: the finger is asked for, KWallet stays locked.
+auth		required	pam_shells.so
+auth		requisite	pam_nologin.so
+auth		requisite	pam_faillock.so preauth
+auth		[success=1 default=ignore]	pam_unix.so try_first_pass nodelay
+auth		sufficient	pam_fprintd.so max-tries=2 timeout=15
+# fingerprint-setup end

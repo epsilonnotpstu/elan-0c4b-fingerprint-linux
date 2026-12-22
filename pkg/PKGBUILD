@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: 0BSD
+# Based on Arch Linux's libfprint package (Jan Alexander Steffens, Tom Gundersen,
+# Thomas Baechler).
+#
+# libfprint with the "elanpress" driver from upstream merge request 654, which
+# drives small ELAN touch sensors (04f3:0c3d 0c4b 0c4d 0c63 0c6e) as press
+# sensors. The commit is pinned: a later push to the merge request does not
+# change what this builds.
+# https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654
+#
+# Go back to the official package with: sudo pacman -S libfprint
+
+pkgname=libfprint-elanpress-mr654
+_commit=948819042630c46ac1f2a6a4bb6e561851a9b10a
+pkgver=1.94.100.r42.g94881904
+pkgrel=1
+pkgdesc="Library for fingerprint readers, with the elanpress driver for ELAN touch sensors such as 04f3:0c4b"
+url="https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  glib2
+  glibc
+  libgcc
+  libgudev
+  libgusb
+  openssl
+  pixman
+)
+makedepends=(
+  git
+  glib2-devel
+  gobject-introspection
+  meson
+  systemd
+)
+checkdepends=(
+  cairo
+  python-cairo
+  python-gobject
+  umockdev
+)
+provides=("libfprint=${pkgver%%.r*}" libfprint-2.so)
+conflicts=(libfprint)
+# makepkg makes a mirror clone, which includes the merge request refs
+source=("libfprint::git+https://gitlab.freedesktop.org/libfprint/libfprint.git#commit=$_commit")
+b2sums=('SKIP')
+
+pkgver() {
+  cd libfprint
+  git describe --long --tags --abbrev=8 | sed 's/^v//;s/-\([0-9]*\)-g/.r\1.g/'
+}
+
+build() {
+  arch-meson libfprint build \
+    -D drivers=all \
+    -D doc=false \
+    -D installed-tests=false
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

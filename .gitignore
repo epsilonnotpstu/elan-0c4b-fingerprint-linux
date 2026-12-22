@@ -1,0 +1,14 @@
+# test logs hold the user name and biometric scores: never publish them
+/logs/
+# upstream source and build, created by scripts/build.sh
+/src/
+# built packages
+*.pkg.tar.*
+/pkg/libfprint/
+/pkg/src/
+/pkg/pkg/
+# texts for other sites
+/drafts/
+# fingerprint images and USB captures
+*.pgm
+*.pcapng
